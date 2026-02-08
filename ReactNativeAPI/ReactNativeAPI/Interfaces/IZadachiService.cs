@@ -1,0 +1,12 @@
+﻿using ReactNativeAPI.Models.Zadachi;
+
+namespace ReactNativeAPI.Interfaces;
+
+public interface IZadachiService
+{
+    Task<IEnumerable<ZadachaItemModel>> GetAllAsync();
+    Task<ZadachaItemModel> CreateZadachyAsync(ZadachaCreateModel model);
+    Task<bool> DeleteZadachyAsync(long id);
+    Task<bool> DeleteRangeZadachiAsync(List<long> ids);
+    Task<bool> UpdateZadachyAsync(ZadachaUpdateModel model);
+}
