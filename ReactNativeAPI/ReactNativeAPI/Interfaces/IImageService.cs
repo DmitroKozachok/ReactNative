@@ -7,4 +7,3 @@ public interface IImageService
     Task<string> SaveImageFromBase64Async(string input);
     Task DeleteImageAsync(string name);
 }
-

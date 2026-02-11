@@ -1,6 +1,5 @@
 using ReactNativeAPI.Interfaces;
 using ReactNativeAPI.Models.Auth;
-using ReactNativeAPI.Models.Zadachi;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
@@ -8,7 +7,7 @@ namespace ReactNativeAPI.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController (IAuthService authService) : ControllerBase
+    public class AuthController(IAuthService authService) : ControllerBase
     {
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel model)

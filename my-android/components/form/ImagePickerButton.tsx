@@ -16,7 +16,7 @@ export const ImagePickerButton: React.FC<ImagePickerButtonProps> = ({ imageUri, 
             {imageUri ? (
                 <Image source={{ uri: imageUri }} className="w-36 h-36 rounded-full" />
             ) : (
-                <Text className="text-8xl">🐣</Text>
+                <Text className="text-8xl">🛸</Text>
             )}
         </TouchableOpacity>
     );

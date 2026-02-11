@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using ReactNativeAPI.Entities.Identity;
 
 namespace ReactNativeAPI.Entities.Identity;
 

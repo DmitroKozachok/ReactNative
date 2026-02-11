@@ -10,11 +10,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using ReactNativeAPI.Data;
-using ReactNativeAPI.Entities.Identity;
-using ReactNativeAPI.Hubs;
-using ReactNativeAPI.Interfaces;
-using ReactNativeAPI.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,14 +46,13 @@ builder.Services.AddOpenApi(options =>
 
         document.SetReferenceHostDocument();
 
-        document.Servers = new List<OpenApiServer>
-        {
+        document.Servers = [
             new OpenApiServer
             {
-                Url = builder.Configuration["ServerRunUrl"],
-                Description = "Bolto server"
+                Url = builder.Configuration["ServerRunUrl"]
             }
-        };
+        ];
+
         return Task.CompletedTask;
     });
 });
@@ -118,7 +112,6 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddScoped<IZadachiService, ZadachiService>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJWTTokenService, JWTTokenService>();
@@ -145,7 +138,7 @@ builder.Services.AddCors(options =>
         policy
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .SetIsOriginAllowed(_ => true) // для тесту з html
+            .SetIsOriginAllowed(_ => true)
             .AllowCredentials();
     });
 });

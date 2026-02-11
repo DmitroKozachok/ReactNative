@@ -1,11 +1,11 @@
 import {Text, TouchableOpacity} from "react-native";
 
 export function AuthTab({
-                 label,
-                 emoji,
-                 active,
-                 onPress,
-             }: {
+                            label,
+                            emoji,
+                            active,
+                            onPress,
+                        }: {
     label: string;
     emoji: string;
     active: boolean;

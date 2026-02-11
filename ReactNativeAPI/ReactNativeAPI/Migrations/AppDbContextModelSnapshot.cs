@@ -372,40 +372,6 @@ namespace ReactNativeAPI.Migrations
                     b.ToTable("AspNetUserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("ReactNativeAPI.Entities.ZadachaEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Image")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(250)
-                        .HasColumnType("character varying(250)");
-
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("tbl_zadacha");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<long>", b =>
                 {
                     b.HasOne("ReactNativeAPI.Entities.Identity.RoleEntity", null)
@@ -535,17 +501,6 @@ namespace ReactNativeAPI.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ReactNativeAPI.Entities.ZadachaEntity", b =>
-                {
-                    b.HasOne("ReactNativeAPI.Entities.Identity.UserEntity", "User")
-                        .WithMany("Zadachi")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("ReactNativeAPI.Entities.Chat.ChatEntity", b =>
                 {
                     b.Navigation("ChatUsers");
@@ -577,8 +532,6 @@ namespace ReactNativeAPI.Migrations
                     b.Navigation("Messages");
 
                     b.Navigation("UserRoles");
-
-                    b.Navigation("Zadachi");
                 });
 #pragma warning restore 612, 618
         }
