@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState, useMemo } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image, useColorScheme } from "react-native";
 
 import { InputField } from "@/components/form/InputField";
@@ -18,22 +18,31 @@ const ChatWindow: FC<ChatWindowProps> = ({ chatId }) => {
     const scheme = useColorScheme();
     const isDark = scheme === "dark";
 
+    // Отримання історії повідомлень
     const { data: history, isFetching } = useGetChatMessagesQuery(chatId ?? 0, {
         skip: !chatId,
+        refetchOnMountOrArgChange: true,
     });
 
+    // Перевірка прав адміна
     const { data: isAdmin } = useAmIAdminQuery(chatId ?? 0, {
         skip: !chatId,
     });
 
-    const [messages, setMessages] = useState<IMessageItem[]>([]);
+    const [realtimeMessages, setRealtimeMessages] = useState<IMessageItem[]>([]);
     const [editVisible, setEditVisible] = useState(false);
-
     const msgForm = useForm<{ message: string }>({ message: "" });
 
-    useEffect(() => {
-        if (history) setMessages(history);
-    }, [history]);
+    // Об'єднання історії та нових повідомлень без дублікатів
+    const messages = useMemo(() => {
+        const base = history ?? [];
+        if (realtimeMessages.length === 0) return base;
+
+        const ids = new Set(base.map(m => m.id));
+        const uniqueRealtime = realtimeMessages.filter(m => !ids.has(m.id));
+
+        return [...base, ...uniqueRealtime];
+    }, [history, realtimeMessages]);
 
     useEffect(() => {
         if (!chatId) return;
@@ -41,18 +50,27 @@ const ChatWindow: FC<ChatWindowProps> = ({ chatId }) => {
         const connection = getChatConnection();
         if (!connection) return;
 
+        // Вхід в кімнату
         connection.invoke("JoinChat", chatId);
 
         const handler = (msg: IMessageItem) => {
-            setMessages(prev => prev.some(m => m.id === msg.id && msg.id !== undefined) ? prev : [...prev, msg]);
+            setRealtimeMessages(prev => {
+                if (prev.some(m => m.id === msg.id && msg.id !== undefined)) return prev;
+                return [...prev, msg];
+            });
         };
 
         connection.on("ReceiveMessage", handler);
 
+        // Обробка авто-перепідключення
+        connection.onreconnected(() => {
+            connection.invoke("JoinChat", chatId);
+        });
+
         return () => {
             connection.invoke("LeaveChat", chatId);
             connection.off("ReceiveMessage", handler);
-            setMessages([]);
+            setRealtimeMessages([]); // Очищення при зміні чату
         };
     }, [chatId]);
 
@@ -93,7 +111,7 @@ const ChatWindow: FC<ChatWindowProps> = ({ chatId }) => {
                 )}
             </View>
 
-            {/* Messages */}
+            {/* Messages List */}
             <ScrollView
                 ref={scrollRef}
                 className={`${isDark ? "bg-[#1A0133]" : "bg-[#EDE9FE]"} flex-1 p-4`}
@@ -103,7 +121,7 @@ const ChatWindow: FC<ChatWindowProps> = ({ chatId }) => {
             >
                 {messages.map((m, i) => (
                     <View
-                        key={m.id || `msg-${i}`}
+                        key={m.id ?? `msg-${i}`}
                         className={`p-3 rounded-xl self-start max-w-[85%] flex-row items-start gap-2 ${isDark ? "bg-[#3B0A78]" : "bg-[#DDD6FE]"}`}
                     >
                         <Image
@@ -120,7 +138,7 @@ const ChatWindow: FC<ChatWindowProps> = ({ chatId }) => {
                 ))}
             </ScrollView>
 
-            {/* Input */}
+            {/* Input Area */}
             <View className={`flex-row p-2 border-t items-end gap-2 ${isDark ? "border-purple-700" : "border-purple-300"}`}>
                 <View className="flex-1">
                     <InputField

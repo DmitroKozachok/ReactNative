@@ -7,6 +7,7 @@ import {
     KeyboardAvoidingView,
     Platform,
     useColorScheme,
+    ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { InputField } from "@/components/form/InputField";
@@ -40,15 +41,15 @@ export default function LoginScreen() {
         <View className={`flex-1 ${isDark ? "bg-[#0B0B12]" : "bg-[#F5F3FF]"}`}>
             <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
 
-            {/* Floating Blur Circles */}
-            <View className="absolute w-full h-full">
+            {/* Background Aesthetic Blur Circles */}
+            <View className="absolute w-full h-full" pointerEvents="none">
                 <View
                     style={{
                         position: "absolute",
-                        width: 200,
-                        height: 200,
-                        borderRadius: 100,
-                        backgroundColor: "rgba(124, 58, 237, 0.3)",
+                        width: 250,
+                        height: 250,
+                        borderRadius: 125,
+                        backgroundColor: isDark ? "rgba(124, 58, 237, 0.15)" : "rgba(124, 58, 237, 0.1)",
                         top: -50,
                         left: -50,
                     }}
@@ -56,75 +57,72 @@ export default function LoginScreen() {
                 <View
                     style={{
                         position: "absolute",
-                        width: 150,
-                        height: 150,
-                        borderRadius: 75,
-                        backgroundColor: "rgba(124, 58, 237, 0.2)",
-                        top: 300,
-                        right: -30,
-                    }}
-                />
-                <View
-                    style={{
-                        position: "absolute",
-                        width: 250,
-                        height: 250,
-                        borderRadius: 125,
-                        backgroundColor: "rgba(124, 58, 237, 0.15)",
-                        bottom: -100,
-                        left: -50,
+                        width: 200,
+                        height: 200,
+                        borderRadius: 100,
+                        backgroundColor: "rgba(139, 92, 246, 0.1)",
+                        bottom: 100,
+                        right: -50,
                     }}
                 />
             </View>
 
-            <SafeAreaView className="flex-1 px-6">
+            <SafeAreaView className="flex-1">
                 <KeyboardAvoidingView
                     style={{ flex: 1 }}
                     behavior={Platform.OS === "ios" ? "padding" : "height"}
                 >
-                    <View className="flex-1 justify-center">
-
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={{
+                            flexGrow: 1,
+                            justifyContent: "center",
+                            paddingHorizontal: 24,
+                            paddingBottom: 20,
+                        }}
+                    >
                         {/* Header */}
-                        <View className="mb-14">
+                        <View className="mb-12 items-center">
                             <Text
-                                className={`text-5xl font-black tracking-tight text-center ${
+                                className={`text-5xl font-black tracking-tighter text-center ${
                                     isDark ? "text-white" : "text-zinc-900"
                                 }`}
                             >
                                 Вхід
                             </Text>
-
+                            {/* Decorative line from the second version */}
+                            <View className="h-[3px] w-14 bg-violet-500 my-5 rounded-full" />
                             <Text
-                                className={`mt-3 text-base text-center ${
+                                className={`text-center text-lg leading-6 font-medium ${
                                     isDark ? "text-zinc-400" : "text-zinc-500"
                                 }`}
                             >
-                                Увійдіть у свій акаунт
+                                Увійдіть у свій акаунт,{"\n"}щоб продовжити
                             </Text>
                         </View>
 
-                        {/* Glow / Card */}
+                        {/* Login Card (Violet Glow Effect) */}
                         <View
-                            className="p-[1px] rounded-3xl"
-                            style={{
-                                backgroundColor: "#7C3AED",
-                            }}
+                            className="p-[1px] rounded-3xl overflow-hidden"
+                            style={{ backgroundColor: isDark ? "#312E81" : "#C4B5FD" }}
                         >
                             <View
-                                className={`p-6 rounded-3xl ${
+                                className={`p-6 rounded-[23px] ${
                                     isDark ? "bg-[#11111A]" : "bg-white"
                                 }`}
                                 style={{
                                     shadowColor: "#7C3AED",
-                                    shadowOpacity: 0.4,
-                                    shadowRadius: 20,
-                                    elevation: 8,
+                                    shadowOpacity: 0.3,
+                                    shadowRadius: 25,
+                                    elevation: 10,
                                 }}
                             >
-                                <View className="gap-y-5">
+                                <View className="gap-y-4">
                                     <InputField
-                                        placeholder="Email"
+                                        placeholder="Пошта"
                                         keyboardType="email-address"
+                                        textContentType="emailAddress"
                                         autoCapitalize="none"
                                         value={form.email}
                                         onChangeText={onChange("email")}
@@ -135,36 +133,45 @@ export default function LoginScreen() {
                                         value={form.password}
                                         onChangeText={onChange("password")}
                                     />
+
+                                    <TouchableOpacity
+                                        onPress={() => router.push("/test")}
+                                        className="self-end pt-1"
+                                    >
+                                        <Text className="text-violet-500 dark:text-violet-400 font-semibold">
+                                            Забули пароль?
+                                        </Text>
+                                    </TouchableOpacity>
                                 </View>
 
                                 <TouchableOpacity
-                                    onPress={() => router.push("/test")}
-                                    className="self-end mt-3"
-                                >
-                                    <Text className="text-violet-500 font-medium">
-                                        Забули пароль?
-                                    </Text>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    className="bg-violet-600 py-4 rounded-2xl items-center mt-6 active:opacity-90"
+                                    className={`py-5 rounded-2xl items-center mt-8 ${
+                                        isLoading ? "bg-violet-400" : "bg-violet-600"
+                                    }`}
                                     onPress={onSubmit}
                                     disabled={isLoading}
                                     style={{
                                         shadowColor: "#7C3AED",
-                                        shadowOpacity: 0.6,
+                                        shadowOpacity: 0.5,
                                         shadowRadius: 15,
-                                        elevation: 6,
+                                        elevation: 5,
                                     }}
                                 >
-                                    <Text className="text-white text-lg font-semibold">
+                                    <Text className="text-white text-xl font-bold">
                                         {isLoading ? "Завантаження..." : "Увійти"}
                                     </Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
 
-                    </View>
+                        {/* Register Link (Optional addition) */}
+                        <TouchableOpacity className="mt-8 self-center">
+                            <Text className={`${isDark ? "text-zinc-500" : "text-zinc-400"}`}>
+                                Немає акаунту? <Text className="text-violet-500 font-bold">Створити</Text>
+                            </Text>
+                        </TouchableOpacity>
+
+                    </ScrollView>
                 </KeyboardAvoidingView>
             </SafeAreaView>
         </View>

@@ -1,11 +1,16 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import { IUserIdentity } from "@/types/auth/IUserIdentity";
+import storage from "@/store/sorages/tokenStorage";
 
 interface AuthState {
     user: IUserIdentity | null;
 }
 
+/**
+ * Функція для видобутку даних користувача з JWT токена.
+ * Враховує стандартні Claims та кастомні поля (image, roles).
+ */
 const getUserFromToken = (token: string): IUserIdentity | null => {
     try {
         const decoded: any = jwtDecode(token);
@@ -38,11 +43,26 @@ const authSlice = createSlice({
     name: "auth",
     initialState,
     reducers: {
+        /**
+         * Обробка успішного входу або оновлення токена.
+         * Зберігає токен у постійне сховище та оновлює стейт.
+         */
         loginSuccess: (state, action: PayloadAction<string | null>) => {
-            state.user = action.payload ? getUserFromToken(action.payload) : null;
+            const token = action.payload;
+            if (token) {
+                // Зберігаємо токен для подальших сесій
+                storage.setItem("token", token);
+                state.user = getUserFromToken(token);
+            } else {
+                state.user = null;
+            }
         },
+        /**
+         * Повний вихід з системи: очищення стейту та видалення токена.
+         */
         logout: (state) => {
             state.user = null;
+            storage.removeItem("token");
         },
     },
 });

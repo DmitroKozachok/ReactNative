@@ -9,6 +9,7 @@ import {
     Platform,
     useColorScheme,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 
 import { ImagePickerButton } from "@/components/form/ImagePickerButton";
@@ -34,8 +35,7 @@ export default function RegisterScreen() {
     const [register, { isLoading }] = useRegisterMutation();
 
     const pickImage = async () => {
-        const permissionResult =
-            await ImagePicker.requestMediaLibraryPermissionsAsync();
+        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permissionResult.granted) {
             alert("Доступ до галереї потрібен для вибору фото.");
             return;
@@ -62,7 +62,7 @@ export default function RegisterScreen() {
 
     const onSubmit = async () => {
         if (form.password !== confirmPassword) {
-            console.log("Паролі не співпадають");
+            alert("Паролі не співпадають");
             return;
         }
 
@@ -78,28 +78,17 @@ export default function RegisterScreen() {
         <View className={`flex-1 ${isDark ? "bg-[#0B0B12]" : "bg-[#F5F3FF]"}`}>
             <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
 
-            {/* Floating Blur Circles */}
-            <View className="absolute w-full h-full">
+            {/* Background Aesthetic Blur Circles */}
+            <View className="absolute w-full h-full" pointerEvents="none">
                 <View
                     style={{
                         position: "absolute",
                         width: 200,
                         height: 200,
                         borderRadius: 100,
-                        backgroundColor: "rgba(124, 58, 237, 0.3)",
+                        backgroundColor: "rgba(124, 58, 237, 0.25)",
                         top: -50,
-                        left: -50
-                    }}
-                />
-                <View
-                    style={{
-                        position: "absolute",
-                        width: 150,
-                        height: 150,
-                        borderRadius: 75,
-                        backgroundColor: "rgba(124, 58, 237, 0.2)",
-                        top: 300,
-                        right: -30
+                        left: -50,
                     }}
                 />
                 <View
@@ -108,132 +97,148 @@ export default function RegisterScreen() {
                         width: 250,
                         height: 250,
                         borderRadius: 125,
-                        backgroundColor: "rgba(124, 58, 237, 0.15)",
+                        backgroundColor: "rgba(139, 92, 246, 0.15)",
                         bottom: -100,
-                        left: -50
+                        right: -50,
                     }}
                 />
             </View>
 
-            <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-            >
-                <ScrollView
-                    showsVerticalScrollIndicator={false}
-                    keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingBottom: 20 }}
+            <SafeAreaView className="flex-1">
+                <KeyboardAvoidingView
+                    style={{ flex: 1 }}
+                    behavior={Platform.OS === "ios" ? "padding" : "height"}
+                    keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
                 >
-                    {/* Header */}
-                    <View className="items-center mt-6 mb-10">
-                        <Text
-                            className={`text-5xl font-black tracking-tight ${
-                                isDark ? "text-white" : "text-zinc-900"
-                            }`}
-                        >
-                            Реєстрація
-                        </Text>
-                        <Text
-                            className={`mt-2 text-base text-center ${
-                                isDark ? "text-zinc-400" : "text-zinc-500"
-                            } px-4`}
-                        >
-                            Створіть свій профіль, щоб почати використовувати додаток
-                        </Text>
-                    </View>
-
-                    {/* Glow Form Container */}
-                    <View
-                        className="p-[1px] rounded-3xl mx-4"
-                        style={{ backgroundColor: "#7C3AED" }}
+                    <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={{
+                            flexGrow: 1,
+                            paddingHorizontal: 20,
+                            paddingBottom: 40,
+                        }}
                     >
+                        {/* Header */}
+                        <View className="items-center mt-4 mb-8">
+                            <Text
+                                className={`text-5xl font-black tracking-tighter text-center ${
+                                    isDark ? "text-white" : "text-zinc-900"
+                                }`}
+                            >
+                                Реєстрація
+                            </Text>
+                            <View className="h-[3px] w-14 bg-violet-500 my-5 rounded-full" />
+                            <Text
+                                className={`text-center text-lg leading-6 font-medium px-4 ${
+                                    isDark ? "text-zinc-400" : "text-zinc-500"
+                                }`}
+                            >
+                                Створіть свій профіль, щоб почати використовувати додаток
+                            </Text>
+                        </View>
+
+                        {/* Glow Form Container */}
                         <View
-                            className={`p-6 rounded-3xl ${
-                                isDark ? "bg-[#11111A]" : "bg-white"
-                            }`}
-                            style={{
-                                shadowColor: "#7C3AED",
-                                shadowOpacity: 0.3,
-                                shadowRadius: 20,
-                                elevation: 8,
-                            }}
+                            className="p-[1px] rounded-3xl overflow-hidden"
+                            style={{ backgroundColor: isDark ? "#312E81" : "#C4B5FD" }}
                         >
-                            {/* Image Picker */}
-                            <View className="items-center mb-6">
-                                <ImagePickerButton
-                                    imageUri={form.imageFile?.uri ?? null}
-                                    onPress={pickImage}
-                                />
-                                <Text
-                                    className={`mt-2 ${
-                                        isDark ? "text-zinc-500" : "text-zinc-400"
-                                    }`}
-                                >
-                                    Натисніть, щоб обрати фото
-                                </Text>
-                            </View>
-
-                            {/* Name Fields */}
-                            <View className="flex-row gap-4 mb-4">
-                                <View className="flex-1">
-                                    <InputField
-                                        placeholder="Ім'я"
-                                        value={form.firstName}
-                                        onChangeText={onChange("firstName")}
-                                    />
-                                </View>
-                                <View className="flex-1">
-                                    <InputField
-                                        placeholder="Прізвище"
-                                        value={form.lastName}
-                                        onChangeText={onChange("lastName")}
-                                    />
-                                </View>
-                            </View>
-
-                            {/* Email & Password */}
-                            <View className="gap-y-4">
-                                <InputField
-                                    placeholder="Пошта"
-                                    keyboardType="email-address"
-                                    autoCapitalize="none"
-                                    value={form.email}
-                                    onChangeText={onChange("email")}
-                                />
-
-                                <PasswordField
-                                    placeholder="Пароль"
-                                    value={form.password}
-                                    onChangeText={onChange("password")}
-                                />
-
-                                <PasswordField
-                                    placeholder="Підтвердьте пароль"
-                                    value={confirmPassword}
-                                    onChangeText={setConfirmPassword}
-                                />
-                            </View>
-
-                            {/* Submit Button */}
-                            <TouchableOpacity
-                                className="bg-violet-600 py-4 rounded-2xl items-center mt-6 active:opacity-90"
-                                onPress={onSubmit}
-                                disabled={isLoading}
+                            <View
+                                className={`p-6 rounded-[23px] ${
+                                    isDark ? "bg-[#11111A]" : "bg-white"
+                                }`}
                                 style={{
                                     shadowColor: "#7C3AED",
-                                    shadowOpacity: 0.6,
-                                    shadowRadius: 15,
-                                    elevation: 6,
+                                    shadowOpacity: 0.3,
+                                    shadowRadius: 25,
+                                    elevation: 10,
                                 }}
                             >
-                                <Text className="text-white text-lg font-semibold">
-                                    {isLoading ? "Створення..." : "Створити профіль"}
-                                </Text>
-                            </TouchableOpacity>
+                                {/* Image Picker Section */}
+                                <View className="items-center mb-8">
+                                    <ImagePickerButton
+                                        imageUri={form.imageFile?.uri ?? null}
+                                        onPress={pickImage}
+                                    />
+                                    <Text className="text-violet-500 dark:text-violet-400 mt-3 font-semibold">
+                                        Змінити фото
+                                    </Text>
+                                </View>
+
+                                {/* Name Fields Row */}
+                                <View className="flex-row gap-x-3 mb-4">
+                                    <View className="flex-1">
+                                        <InputField
+                                            placeholder="Ім'я"
+                                            value={form.firstName}
+                                            onChangeText={onChange("firstName")}
+                                        />
+                                    </View>
+                                    <View className="flex-1">
+                                        <InputField
+                                            placeholder="Прізвище"
+                                            value={form.lastName}
+                                            onChangeText={onChange("lastName")}
+                                        />
+                                    </View>
+                                </View>
+
+                                {/* Credentials Section */}
+                                <View className="gap-y-4">
+                                    <InputField
+                                        placeholder="Електронна пошта"
+                                        keyboardType="email-address"
+                                        autoCapitalize="none"
+                                        value={form.email}
+                                        onChangeText={onChange("email")}
+                                    />
+
+                                    <PasswordField
+                                        placeholder="Пароль"
+                                        value={form.password}
+                                        onChangeText={onChange("password")}
+                                    />
+
+                                    <PasswordField
+                                        placeholder="Підтвердження пароля"
+                                        value={confirmPassword}
+                                        onChangeText={setConfirmPassword}
+                                    />
+                                </View>
+
+                                {/* Submit Button */}
+                                <TouchableOpacity
+                                    className={`py-5 rounded-2xl items-center mt-10 active:opacity-90 ${
+                                        isLoading ? "bg-violet-400" : "bg-violet-600"
+                                    }`}
+                                    onPress={onSubmit}
+                                    disabled={isLoading}
+                                    style={{
+                                        shadowColor: "#7C3AED",
+                                        shadowOpacity: 0.5,
+                                        shadowRadius: 15,
+                                        elevation: 5,
+                                    }}
+                                >
+                                    <Text className="text-white text-xl font-bold tracking-tight">
+                                        {isLoading ? "Створення..." : "Створити профіль"}
+                                    </Text>
+                                </TouchableOpacity>
+
+                                {/* Back to Login */}
+                                <TouchableOpacity
+                                    onPress={() => router.back()}
+                                    className="mt-6 self-center"
+                                >
+                                    <Text className={isDark ? "text-zinc-500" : "text-zinc-400"}>
+                                        Вже є акаунт? <Text className="text-violet-500 font-bold">Увійти</Text>
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
                         </View>
-                    </View>
-                </ScrollView>
-            </KeyboardAvoidingView>
+                    </ScrollView>
+                </KeyboardAvoidingView>
+            </SafeAreaView>
         </View>
     );
 }
